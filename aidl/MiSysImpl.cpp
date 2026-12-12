@@ -19,6 +19,7 @@ using android::base::unique_fd;
 
 namespace {
 
+constexpr char kCameraDataDirectory[] = "/data/vendor/camera";
 constexpr char kWatermarkDirectory[] = "/data/vendor/camera/watermarks";
 
 std::string filePath(const std::string& path, const std::string& file = "") {
@@ -26,10 +27,15 @@ std::string filePath(const std::string& path, const std::string& file = "") {
             .lexically_normal().string();
 }
 
-bool isWatermarkPath(const std::string& path) {
-    return path == kWatermarkDirectory ||
-           path.compare(0, sizeof(kWatermarkDirectory),
-                        std::string(kWatermarkDirectory) + "/") == 0;
+bool isUnderDirectory(const std::string& path, const std::string& directory) {
+    return path == directory ||
+           (path.size() > directory.size() &&
+            path.compare(0, directory.size(), directory) == 0 &&
+            path[directory.size()] == '/');
+}
+
+bool isCameraDataPath(const std::string& path) {
+    return isUnderDirectory(path, kCameraDataDirectory);
 }
 
 ScopedAStatus ioError(const std::string& operation, const std::string& path, int error = errno) {
@@ -39,33 +45,39 @@ ScopedAStatus ioError(const std::string& operation, const std::string& path, int
     return ScopedAStatus::fromServiceSpecificErrorWithMessage(error, message.c_str());
 }
 
-bool setWatermarkMode(int fd, bool directory) {
+bool setCameraDataMode(int fd, bool directory) {
     // Init uses umask 077; the camera HAL needs access through group camera.
     return fchmod(fd, directory ? 0770 : 0660) == 0;
 }
 
-bool repairWatermarkPath(const std::string& path) {
-    if (!isWatermarkPath(path)) return true;
+bool repairCameraDataPath(const std::string& path) {
+    if (!isCameraDataPath(path) || path == kCameraDataDirectory) return true;
+    struct stat st;
+    if (lstat(path.c_str(), &st) != 0 || st.st_uid != geteuid()) return true;
+    const mode_t requiredMode = S_ISDIR(st.st_mode) ? 0770 : 0660;
+    if ((st.st_mode & requiredMode) == requiredMode) return true;
     unique_fd fd(open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
     if (!fd.ok()) return false;
-    struct stat st;
-    return fstat(fd, &st) == 0 && setWatermarkMode(fd, S_ISDIR(st.st_mode));
+    return setCameraDataMode(fd, S_ISDIR(st.st_mode));
 }
 
-void repairWatermarkDirectory(int parentFd, const char* name) {
+void repairCameraDataDirectory(int parentFd, const char* name, bool recursive) {
     unique_fd fd(openat(parentFd, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
     if (!fd.ok()) {
-        if (errno != ENOENT) PLOG(ERROR) << "Open watermark directory " << name;
+        if (errno != ENOENT) PLOG(ERROR) << "Open camera data directory " << name;
         return;
     }
-    if (!setWatermarkMode(fd, true)) {
-        PLOG(ERROR) << "Set watermark directory permissions " << name;
+    const uid_t selfUid = geteuid();
+    struct stat dirSt;
+    if (recursive && fstat(fd, &dirSt) == 0 && dirSt.st_uid == selfUid &&
+        (dirSt.st_mode & 0770) != 0770 && !setCameraDataMode(fd, true)) {
+        PLOG(ERROR) << "Set camera data directory permissions " << name;
         return;
     }
     const int directoryFd = fd.release();
     DIR* rawDir = fdopendir(directoryFd);
     if (rawDir == nullptr) {
-        PLOG(ERROR) << "Read watermark directory " << name;
+        PLOG(ERROR) << "Read camera data directory " << name;
         close(directoryFd);
         return;
     }
@@ -74,16 +86,19 @@ void repairWatermarkDirectory(int parentFd, const char* name) {
         if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
         struct stat st;
         if (fstatat(dirfd(dir.get()), entry->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
-            PLOG(ERROR) << "Stat watermark file " << entry->d_name;
+            PLOG(ERROR) << "Stat camera data file " << entry->d_name;
             continue;
         }
+        if (st.st_uid != selfUid) continue;
         if (S_ISDIR(st.st_mode)) {
-            repairWatermarkDirectory(dirfd(dir.get()), entry->d_name);
-        } else if (S_ISREG(st.st_mode)) {
+            if (recursive) {
+                repairCameraDataDirectory(dirfd(dir.get()), entry->d_name, true);
+            }
+        } else if (S_ISREG(st.st_mode) && (st.st_mode & 0660) != 0660) {
             unique_fd file(openat(dirfd(dir.get()), entry->d_name,
                                   O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
-            if (!file.ok() || !setWatermarkMode(file, false)) {
-                PLOG(ERROR) << "Set watermark file permissions " << entry->d_name;
+            if (!file.ok() || !setCameraDataMode(file, false)) {
+                PLOG(ERROR) << "Set camera data file permissions " << entry->d_name;
             }
         }
     }
@@ -105,17 +120,17 @@ bool copyBytes(int src, int dst, int64_t size) {
 
 template <typename Writer>
 ScopedAStatus writeFile(const std::string& path, Writer writer) {
-    const bool watermark = isWatermarkPath(path);
+    const bool cameraData = isCameraDataPath(path);
     std::string temporaryPath = path + ".tmp.XXXXXX";
-    unique_fd fd(watermark ? mkostemp(temporaryPath.data(), O_CLOEXEC)
-                          : open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0664));
+    unique_fd fd(cameraData ? mkostemp(temporaryPath.data(), O_CLOEXEC)
+                            : open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0664));
     if (!fd.ok()) return ioError("Open output", path);
-    if ((watermark && !setWatermarkMode(fd, false)) || !writer(fd)) {
+    if ((cameraData && !setCameraDataMode(fd, false)) || !writer(fd)) {
         const int error = errno;
-        if (watermark) unlink(temporaryPath.c_str());
+        if (cameraData) unlink(temporaryPath.c_str());
         return ioError("Write output", path, error);
     }
-    if (watermark && rename(temporaryPath.c_str(), path.c_str()) != 0) {
+    if (cameraData && rename(temporaryPath.c_str(), path.c_str()) != 0) {
         const int error = errno;
         unlink(temporaryPath.c_str());
         return ioError("Replace output", path, error);
@@ -126,14 +141,15 @@ ScopedAStatus writeFile(const std::string& path, Writer writer) {
 } // namespace
 
 MiSysImpl::MiSysImpl() {
-    repairWatermarkDirectory(AT_FDCWD, kWatermarkDirectory);
+    repairCameraDataDirectory(AT_FDCWD, kCameraDataDirectory, false);
+    repairCameraDataDirectory(AT_FDCWD, kWatermarkDirectory, true);
 }
 
 ScopedAStatus MiSysImpl::IsExists(const std::string& path, const std::string& file, bool* _aidl_return) {
     const std::string fullPath = filePath(path, file);
     *_aidl_return = (access(fullPath.c_str(), F_OK) == 0);
-    if (*_aidl_return && isWatermarkPath(fullPath)) {
-        repairWatermarkPath(fullPath);
+    if (*_aidl_return && isCameraDataPath(fullPath)) {
+        repairCameraDataPath(fullPath);
     }
     return ScopedAStatus::ok();
 }
@@ -147,7 +163,7 @@ ScopedAStatus MiSysImpl::MiSysCreateFolderMode(const std::string& path, const st
     if (mkdir(fullPath.c_str(), perm) != 0 && errno != EEXIST) {
         return ioError("Create directory", fullPath);
     }
-    if (!repairWatermarkPath(fullPath)) return ioError("Set permissions", fullPath);
+    if (!repairCameraDataPath(fullPath)) return ioError("Set permissions", fullPath);
     return ScopedAStatus::ok();
 }
 

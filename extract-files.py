@@ -18,6 +18,8 @@ from extract_utils.main import (
 
 namespace_imports = [
     'device/xiaomi/myron-miuicamera',
+    'vendor/xiaomi/myron',
+    'vendor/xiaomi/sm8850-common',
 ]
 
 blob_fixups: blob_fixups_user_type = {
