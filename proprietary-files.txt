@@ -1,9 +1,20 @@
-# Pinned: MiuiCamera 6.3.006130.8 and its JNI/postproc libs from myron
-# OS3.0.306.0.WPMCNXM, patched (see patches/). The global OS4.0.2.0
-# MiuiCamera (6.7.000500.0) does not match these patches.
+# All unpinned blobs below are extracted from pudding OS4.0.2.0.XPCCNXM
 
-product/priv-app/MiuiCamera/MiuiCamera.apk:system/priv-app/MiuiCamera/MiuiCamera.apk|1414928c519ec398f489cd054729b9c5107cba3e|1414928c519ec398f489cd054729b9c5107cba3e
-system_ext/lib64/libcamera_algoup_jni.xiaomi.so:system/lib64/libcamera_algoup_jni.xiaomi.so|c013361ab5682d7329e9b8c6ad6f44710c0c3298|c013361ab5682d7329e9b8c6ad6f44710c0c3298
-system_ext/lib64/libcamera_mianode_jni.xiaomi.so:system/lib64/libcamera_mianode_jni.xiaomi.so|9e8dbbd70f59c0512365aeaaf79c57bf35b9675d|9e8dbbd70f59c0512365aeaaf79c57bf35b9675d
-system_ext/lib64/libmicampostproc_client.so:system/lib64/libmicampostproc_client.so|1c95b69e1e47ea2d5f78a111cac9f8ac75271e81|1c95b69e1e47ea2d5f78a111cac9f8ac75271e81
-system_ext/lib64/vendor.xiaomi.hardware.campostproc@1.0.so:system/lib64/vendor.xiaomi.hardware.campostproc@1.0.so|83eb86ef290fab40aaabb509819fb1b607699a80
+product/priv-app/MiuiCamera/MiuiCamera.apk:system/priv-app/MiuiCamera/MiuiCamera.apk
+system_ext/lib64/libcamera_algoup_jni.xiaomi.so:system/lib64/libcamera_algoup_jni.xiaomi.so
+system_ext/lib64/libcamera_mianode_jni.xiaomi.so:system/lib64/libcamera_mianode_jni.xiaomi.so
+system_ext/lib64/libmicampostproc_client.so:system/lib64/libmicampostproc_client.so
+system_ext/lib64/vendor.xiaomi.hardware.campostproc@1.0.so:system/lib64/vendor.xiaomi.hardware.campostproc@1.0.so
+
+# vendor
+odm/etc/camera/aipurecolor_sim.dlc
+odm/etc/camera/leica_filter_param.bin
+odm/etc/camera/mage_facecolor_cl.bin
+odm/lib64/camera/components/libmipurecolor.so
+odm/lib64/camera/plugins/com.xiaomi.plugin.extendbuffer.so
+odm/lib64/camera/plugins/com.xiaomi.plugin.facecolor.so
+odm/lib64/camera/plugins/com.xiaomi.plugin.mileicafilter.so
+odm/lib64/libFaceColor.so
+
+# libmialgoengine_custom.so and libmicamera_adapter.so are patched too, but
+# they are pinned in device/xiaomi/myron, which already owns them.
