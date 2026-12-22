@@ -404,6 +404,7 @@ snscForceUILimited=0x0100640a
 
 #Auto Moon
 isAutoMoonSupported=true
+AiSupportedMoonAutoFocus=TRUE
 
 #APOIS
 enableApoisQSEE2=TRUE
