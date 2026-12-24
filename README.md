@@ -1,0 +1,134 @@
+# Leica camera and media editor for myron
+
+Device tree for the POCO F8 Ultra (myron) that adds:
+
+- the Xiaomi camera with its Leica looks (MiuiCamera), from the Xiaomi 17
+  (pudding) China build OS4.0.2.0.XPCCNXM;
+- the Xiaomi media editor (MIMediaEditorGlobal) with its Leica watermarks and
+  filters, and the micloud-sdk library it needs (RtMiCloudSDK), from the
+  Xiaomi 17T Pro (warhol) global build OS4.0.7.0.XPSMIXM.
+
+The Xiaomi gallery itself is not included. The HyperOS 4 gallery is a Flutter
+and Rust app that needs the HyperOS framework and about 440 system libraries.
+
+The blobs are not hosted publicly. Extract them yourself from Xiaomi's
+official packages, as described below. `extract-files.py` patches some of them
+and checks every patched file against the SHA-1 pinned in
+`proprietary-files.txt`, so you get exactly the files we tested.
+
+## Requirements
+
+- An Android source tree with this repository at
+  `device/xiaomi/myron-miuicamera`, and `tools/extract-utils` and
+  `prebuilts/extract-tools` from LineageOS. We tested with extract-utils
+  `cb18917` and extract-tools `aaeb969` (apktool 3.0.3). Another apktool
+  version may build different dex files and fail the hash check.
+- `fsck.erofs` on your `PATH` (the `erofs-utils` package).
+- About 40 GB of free disk space next to the two packages (21 GB and 16 GB of
+  dumps). You can delete the dumps afterwards.
+- The two official full OTA packages:
+
+  | Device | File | Size (bytes) | SHA-256 |
+  |---|---|---|---|
+  | Xiaomi 17 (pudding) | `pudding-ota_full-OS4.0.2.0.XPCCNXM-user-17.0-7160861356.zip` | 8471057755 | `be730b23a61c7c2bbef6339242bb41185af2eed0b051322ba54554192869ff83` |
+  | Xiaomi 17T Pro (warhol) | `warhol_global-ota_full-OS4.0.7.0.XPSMIXM-user-17.0-755d1779f0.zip` | 8305209530 | `3b38b9e26751c507c003bdbb636884b830f4d287fcbf0091d2786f407c375cca` |
+
+  Check them with `sha256sum` before extracting.
+
+## Extracting
+
+extract-utils reads one ROM per run, so extract in two runs, each limited to
+the sections of `proprietary-files.txt` that come from that ROM. A run limited
+with `--section` does not clean the vendor directory first, so start without
+`vendor/xiaomi/myron-miuicamera`, or remove it.
+
+```sh
+cd device/xiaomi/myron-miuicamera
+
+# 1. Leica camera, from pudding
+./extract-files.py --keep-dump --section '*pudding*' \
+    /path/to/pudding-ota_full-OS4.0.2.0.XPCCNXM-user-17.0-7160861356.zip
+
+# 2. Media editor and micloud-sdk, from warhol
+./extract-files.py --keep-dump --section '*warhol*' \
+    /path/to/warhol_global-ota_full-OS4.0.7.0.XPSMIXM-user-17.0-755d1779f0.zip
+```
+
+`--keep-dump` keeps each dump next to its package, in a folder with the same
+name without `.zip`. Later runs reuse it and finish in seconds. Without it,
+extract-utils dumps into `$TMPDIR`, which is often in RAM and too small.
+
+### What to expect
+
+On the first extraction, extract-utils prints in red
+`pinned file not found in backup, trying source` for each patched file. That
+is normal: the vendor directory is still empty. Every patched file must then
+show the pinned hashes in green:
+
+```
+system/priv-app/MiuiCamera/MiuiCamera.apk: found pinned file with hash a9301adf… and fixup hash 52d356ba…
+system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk: found pinned file with hash dfa52c11… and fixup hash 0483d8f4…
+system/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk: found pinned file with hash 9ebcd8ef…
+```
+
+If a line says `expected to have fixup hash … but instead have fixup hash …`,
+your result differs from ours. Usually the package or the apktool version is
+not the one listed above. Do not build with it.
+
+The result is `vendor/xiaomi/myron-miuicamera`: 15 blobs, `Android.bp`,
+`Android.mk`, `BoardConfigVendor.mk` and `myron-miuicamera-vendor.mk`.
+
+## Building
+
+`device/xiaomi/myron` must include this tree:
+
+```make
+# BoardConfig.mk
+include device/xiaomi/myron-miuicamera/BoardConfig.mk
+
+# device.mk
+$(call inherit-product, device/xiaomi/myron-miuicamera/device.mk)
+```
+
+The camera also uses `libmialgoengine_custom.so` and `libmicamera_adapter.so`,
+which are patched and pinned in `device/xiaomi/myron`, not here.
+
+The media editor is installed in `system/app` and signed with your platform
+key. RtMiCloudSDK keeps Xiaomi's signature (`PRESIGNED`) and goes to
+`system/priv-app`.
+
+## Using the media editor
+
+The editor has no launcher icon. Open a photo in any gallery and tap **Edit**.
+In the list of editors, Xiaomi's entry is also called **Edit** (*Editar* in
+Spanish); the app behind it is **Gallery Editor** (*Editor de Galería*).
+Videos work too, when the gallery passes them as files.
+
+The watermark text comes from the photo's camera metadata, so photos taken on
+myron keep the POCO F8 Ultra branding.
+
+## What the patches do
+
+The editor offers its Leica tools only on the devices in its own lists. The
+patches in `patches-mediaeditor/` change, inside the editor process only:
+
+- `0001`: on myron, report `popsicle` (Xiaomi 17 Pro Max, also SM8850) as
+  `Build.DEVICE`;
+- `0002`: on myron, read `ro.product.mod_device` as `myron_global`, which this
+  ROM does not set.
+
+`patches/` holds the MiuiCamera patches.
+
+After apktool rebuilds a patched APK, `extract-files.py` sorts the entries of
+the zip by name. Without that, apktool stores them in a different order on
+each run and machine, and the SHA-1 changes even though the contents are the
+same.
+
+If you change a patch, extract again and put the new patched SHA-1 in
+`proprietary-files.txt`. The red line gives it to you.
+
+## Legal
+
+The blobs belong to Xiaomi, and the Leica assets to Leica. This repository
+does not distribute them. Extract them from your own copy of Xiaomi's
+packages.
