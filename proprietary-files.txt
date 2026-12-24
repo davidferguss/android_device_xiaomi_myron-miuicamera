@@ -9,7 +9,15 @@ system_ext/lib64/libcamera_mianode_jni.xiaomi.so:system/lib64/libcamera_mianode_
 system_ext/lib64/libmicampostproc_client.so:system/lib64/libmicampostproc_client.so|a3309b34505ea7eb72738efc409e11c88e95db1c|1c95b69e1e47ea2d5f78a111cac9f8ac75271e81
 system_ext/lib64/vendor.xiaomi.hardware.campostproc@1.0.so:system/lib64/vendor.xiaomi.hardware.campostproc@1.0.so
 
-# vendor
+# Media editor, from Xiaomi 17T Pro global (warhol) OS4.0.7.0.XPSMIXM. It is a
+# data-app on stock; here it is patched to offer its Leica tools on myron.
+product/data-app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk:system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk|dfa52c112593cd7960ea841d4b90f2f2eeef847b|0483d8f44679d942506744b028be3fd7d1ec98da
+
+# micloud-sdk library, required by the media editor. From warhol global
+# OS4.0.7.0.XPSMIXM; myron global OS4.0.4.0.XPMMIXM ships the same file.
+system_ext/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk:system/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk;PRESIGNED|9ebcd8ef0fad9ec77fc6b9bfc6476a9f2e056681
+
+# vendor, from pudding OS4.0.2.0.XPCCNXM
 odm/etc/camera/aipurecolor_sim.dlc
 odm/etc/camera/leica_filter_param.bin
 odm/etc/camera/mage_facecolor_cl.bin
