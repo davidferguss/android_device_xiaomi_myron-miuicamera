@@ -22,6 +22,15 @@ namespace_imports = [
     'vendor/xiaomi/sm8850-common',
 ]
 
+# Patched blobs. They are pinned in proprietary-files.txt with the stock and
+# the patched SHA-1, so extracting from another global or Chinese build keeps
+# the tested binaries instead of replacing them. All come from pudding
+# OS4.0.2.0.XPCCNXM:
+#   system/lib64/libcamera_algoup_jni.xiaomi.so
+#   system/lib64/libcamera_mianode_jni.xiaomi.so
+#   system/lib64/libmicampostproc_client.so
+#   system/priv-app/MiuiCamera/MiuiCamera.apk (patches/)
+# When a patch changes, update both hashes in proprietary-files.txt.
 blob_fixups: blob_fixups_user_type = {
     'system/lib64/libcamera_algoup_jni.xiaomi.so': blob_fixup()
         .add_needed('libgui_shim_miuicamera.so')
