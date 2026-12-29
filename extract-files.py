@@ -38,6 +38,8 @@ namespace_imports = [
 #     (patches/)
 #   system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk
 #     warhol global OS4.0.7.0.XPSMIXM (patches-mediaeditor/)
+#   system/app/MiuiGallery/MiuiGallery.apk
+#     4.3.1.9-global (patches-miuigallery/)
 # When a patch changes, update both hashes in proprietary-files.txt.
 
 
@@ -123,6 +125,16 @@ blob_fixups: blob_fixups_user_type = {
     # need Xiaomi's cloud.
     'system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk': blob_fixup()
         .apktool_patch('patches-mediaeditor')
+        .call(sort_zip_entries, need_tmp_dir=False),
+    # Pinned: 4.3.1.9-global. Run without the HyperOS framework, and open the
+    # photos from the Leica camera.
+    'system/app/MiuiGallery/MiuiGallery.apk': blob_fixup()
+        .apktool_unpack('patches-miuigallery')
+        .patch_dir('patches-miuigallery')
+        .patch_file('patches-miuigallery/optional_micloud.py')
+        .patch_file('patches-miuigallery/gallery_extras.py')
+        .apktool_pack()
+        .stripzip()
         .call(sort_zip_entries, need_tmp_dir=False),
 }  # fmt: skip
 

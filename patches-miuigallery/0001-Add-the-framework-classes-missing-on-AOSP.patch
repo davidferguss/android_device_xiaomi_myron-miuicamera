@@ -1,0 +1,251 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: davidferguss <175366074+davidferguss@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 14:27:59 -0500
+Subject: [PATCH] Add the framework classes missing on AOSP
+
+The gallery has a mode for phones without HyperOS, but it still uses
+four classes from the HyperOS framework there: Build, FeatureParser,
+ExtraAccountManager and ChooseLockSettingsHelper. Without them it crashes
+as soon as one is needed, the last one when opening an album. Add small
+versions that report a global phone without special features and without
+a password for the private album.
+---
+ .../security/ChooseLockSettingsHelper.smali   | 40 +++++++++++++
+ .../miui/accounts/ExtraAccountManager.smali   | 46 ++++++++++++++
+ smali_classes4/miui/os/Build.smali            | 59 ++++++++++++++++++
+ smali_classes4/miui/util/FeatureParser.smali  | 60 +++++++++++++++++++
+ 4 files changed, 205 insertions(+)
+ create mode 100644 smali_classes4/android/security/ChooseLockSettingsHelper.smali
+ create mode 100644 smali_classes4/miui/accounts/ExtraAccountManager.smali
+ create mode 100644 smali_classes4/miui/os/Build.smali
+ create mode 100644 smali_classes4/miui/util/FeatureParser.smali
+
+diff --git a/smali_classes4/android/security/ChooseLockSettingsHelper.smali b/smali_classes4/android/security/ChooseLockSettingsHelper.smali
+new file mode 100644
+index 0000000..8d1a7e9
+--- /dev/null
++++ b/smali_classes4/android/security/ChooseLockSettingsHelper.smali
+@@ -0,0 +1,40 @@
++.class public Landroid/security/ChooseLockSettingsHelper;
++.super Ljava/lang/Object;
++
++
++# HyperOS has this class in its framework, for the password of the private
++# album. The gallery creates it to open any album, so report no password.
++
++
++# direct methods
++.method public constructor <init>(Landroid/app/Activity;I)V
++    .registers 3
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public isPrivacyPasswordEnabled()Z
++    .registers 2
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public isPrivateGalleryEnabled()Z
++    .registers 2
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public setPrivateGalleryEnabled(Z)V
++    .registers 2
++
++    return-void
++.end method
+diff --git a/smali_classes4/miui/accounts/ExtraAccountManager.smali b/smali_classes4/miui/accounts/ExtraAccountManager.smali
+new file mode 100644
+index 0000000..6e46567
+--- /dev/null
++++ b/smali_classes4/miui/accounts/ExtraAccountManager.smali
+@@ -0,0 +1,46 @@
++.class public Lmiui/accounts/ExtraAccountManager;
++.super Ljava/lang/Object;
++.source "ExtraAccountManager.java"
++
++
++# HyperOS has this class in its framework. The gallery only needs the Xiaomi
++# account, if there is one.
++
++
++# direct methods
++.method private constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static getXiaomiAccount(Landroid/content/Context;)Landroid/accounts/Account;
++    .locals 2
++
++    invoke-static {p0}, Landroid/accounts/AccountManager;->get(Landroid/content/Context;)Landroid/accounts/AccountManager;
++
++    move-result-object v0
++
++    const-string v1, "com.xiaomi"
++
++    invoke-virtual {v0, v1}, Landroid/accounts/AccountManager;->getAccountsByType(Ljava/lang/String;)[Landroid/accounts/Account;
++
++    move-result-object v0
++
++    array-length v1, v0
++
++    if-lez v1, :cond_0
++
++    const/4 v1, 0x0
++
++    aget-object v0, v0, v1
++
++    return-object v0
++
++    :cond_0
++    const/4 v0, 0x0
++
++    return-object v0
++.end method
+diff --git a/smali_classes4/miui/os/Build.smali b/smali_classes4/miui/os/Build.smali
+new file mode 100644
+index 0000000..ca4379a
+--- /dev/null
++++ b/smali_classes4/miui/os/Build.smali
+@@ -0,0 +1,59 @@
++.class public Lmiui/os/Build;
++.super Ljava/lang/Object;
++.source "Build.java"
++
++
++# HyperOS has this class in its framework and AOSP does not, but a few gallery
++# screens read it anyway. These are the values of a global phone build.
++
++
++# static fields
++.field public static final DEVICE:Ljava/lang/String;
++
++.field public static final IS_ALPHA_BUILD:Z = false
++
++.field public static final IS_DEVELOPMENT_VERSION:Z = false
++
++.field public static final IS_GLOBAL_BUILD:Z = true
++
++.field public static final IS_INTERNATIONAL_BUILD:Z = true
++
++.field public static final IS_MIPAD:Z = false
++
++.field public static final IS_STABLE_VERSION:Z = true
++
++.field public static final IS_TABLET:Z = false
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 1
++
++    sget-object v0, Landroid/os/Build;->DEVICE:Ljava/lang/String;
++
++    sput-object v0, Lmiui/os/Build;->DEVICE:Ljava/lang/String;
++
++    return-void
++.end method
++
++.method private constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static getRegion()Ljava/lang/String;
++    .locals 1
++
++    invoke-static {}, Ljava/util/Locale;->getDefault()Ljava/util/Locale;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/Locale;->getCountry()Ljava/lang/String;
++
++    move-result-object v0
++
++    return-object v0
++.end method
+diff --git a/smali_classes4/miui/util/FeatureParser.smali b/smali_classes4/miui/util/FeatureParser.smali
+new file mode 100644
+index 0000000..069b997
+--- /dev/null
++++ b/smali_classes4/miui/util/FeatureParser.smali
+@@ -0,0 +1,60 @@
++.class public Lmiui/util/FeatureParser;
++.super Ljava/lang/Object;
++.source "FeatureParser.java"
++
++
++# HyperOS reads these values from device_features/<device>.xml, which AOSP does
++# not have. Report every feature as not set, so that the gallery falls back to
++# the lists of devices it carries.
++
++
++# direct methods
++.method private constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static getBoolean(Ljava/lang/String;Z)Z
++    .locals 0
++
++    return p1
++.end method
++
++.method public static getInteger(Ljava/lang/String;I)I
++    .locals 0
++
++    return p1
++.end method
++
++.method public static getString(Ljava/lang/String;)Ljava/lang/String;
++    .locals 1
++
++    # The SoC vendor, used to pick the performance library.
++    const-string v0, "vendor"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const-string v0, "qcom"
++
++    return-object v0
++
++    :cond_0
++    const/4 v0, 0x0
++
++    return-object v0
++.end method
++
++.method public static hasFeature(Ljava/lang/String;I)Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
