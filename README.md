@@ -79,7 +79,7 @@ show the pinned hashes in green:
 system/priv-app/MiuiCamera/MiuiCamera.apk: found pinned file with hash a9301adf… and fixup hash 52d356ba…
 system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk: found pinned file with hash dfa52c11… and fixup hash 7e3c6796…
 system/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk: found pinned file with hash 9ebcd8ef…
-system/app/MiuiGallery/MiuiGallery.apk: found pinned file with hash 127d0cde… and fixup hash a6ee3b5d…
+system/app/MiuiGallery/MiuiGallery.apk: found pinned file with hash 127d0cde… and fixup hash a0641f3f…
 ```
 
 If a line says `expected to have fixup hash … but instead have fixup hash …`,
@@ -150,7 +150,9 @@ patches in `patches-mediaeditor/` change, inside the editor process only:
 framework classes that AOSP does not have and the micloud-sdk classes, uses
 the haptics of Android, answers to the action that the camera uses to open the
 last photo, and offers its player for the videos of other apps. The private
-album is not available, as it needs a Xiaomi account and the HyperOS settings.
+album of Xiaomi needs the password app of HyperOS, so the private gallery of
+SkylineUI Lab takes its place. On a ROM without it, the private album does
+nothing.
 
 After apktool rebuilds a patched APK, `extract-files.py` sorts the entries of
 the zip by name. Without that, apktool stores them in a different order on

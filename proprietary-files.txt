@@ -20,7 +20,7 @@ system_ext/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk:system/priv-app/RtMiCloudSDK/R
 
 # Gallery 4.3.1.9-global, from Harshith-10/vendor_xiaomi_miuigallery on GitHub.
 # It is not part of the two ROMs above. Patched to run without HyperOS.
-system/app/MiuiGallery/MiuiGallery.apk|127d0cde223372c4d54c294793cbcfaa39e49be9|a6ee3b5d658e0638c2916d07a27e13e3662cccc2
+system/app/MiuiGallery/MiuiGallery.apk|127d0cde223372c4d54c294793cbcfaa39e49be9|a0641f3f4e595057eaf102e744d638207beecaad
 
 # vendor, from pudding OS4.0.2.0.XPCCNXM
 odm/etc/camera/aipurecolor_sim.dlc
