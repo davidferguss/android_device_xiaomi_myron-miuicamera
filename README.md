@@ -7,7 +7,7 @@ Device tree for the POCO F8 Ultra (myron) that adds:
 - the Xiaomi media editor (MIMediaEditorGlobal) with its Leica watermarks and
   filters, and the micloud-sdk library it needs (RtMiCloudSDK), from the
   Xiaomi 17T Pro (warhol) global build OS4.0.7.0.XPSMIXM;
-- the Xiaomi gallery (MiuiGallery) 4.3.1.9-global.
+- the Xiaomi gallery (MiuiGallery) 4.3.1.9-global, as the default gallery.
 
 This is not the gallery of HyperOS 4, which is a Flutter and Rust app that
 needs the HyperOS framework and about 440 system libraries.
@@ -107,6 +107,13 @@ which are patched and pinned in `device/xiaomi/myron`, not here.
 The media editor and the gallery are installed in `system/app` and signed with
 your platform key. RtMiCloudSDK keeps Xiaomi's signature (`PRESIGNED`) and goes
 to `system/priv-app`.
+
+## Default apps
+
+The gallery opens images, videos and the last photo of the camera, and the media
+editor edits the images. Android only sets this on the first boot after a clean install.
+After an update, choose them once in the "Open with" dialog. Other galleries,
+such as Google Photos, can stay installed.
 
 ## Using the media editor
 

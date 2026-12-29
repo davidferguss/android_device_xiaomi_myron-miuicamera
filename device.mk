@@ -10,6 +10,16 @@ $(call inherit-product, vendor/xiaomi/myron-miuicamera/myron-miuicamera-vendor.m
 # Camera
 $(call soong_config_set_bool,camera,override_format_from_reserved,true)
 
+# Gallery and media editor: default permissions, and the default apps for
+# images. The default apps go to system_ext, to be read after the ones that
+# Google has in product.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/default-permissions-miuigallery.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/default-permissions/default-permissions-miuigallery.xml \
+    $(LOCAL_PATH)/configs/preferred-apps-miuigallery.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/preferred-apps/preferred-apps-miuigallery.xml
+
+PRODUCT_PACKAGES += \
+    MiuiGalleryFrameworkOverlay
+
 # Hypsys_system
 PRODUCT_PACKAGES += \
     vendor.xiaomi.hardware.misys-service

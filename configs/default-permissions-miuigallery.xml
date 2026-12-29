@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exceptions>
+    <exception package="com.miui.gallery">
+        <!-- Photos and videos -->
+        <permission name="android.permission.READ_MEDIA_IMAGES"
+            fixed="false" />
+        <permission name="android.permission.READ_MEDIA_VIDEO"
+            fixed="false" />
+        <permission name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+            fixed="false" />
+        <!-- Storage -->
+        <permission name="android.permission.READ_EXTERNAL_STORAGE"
+            fixed="false" />
+        <permission name="android.permission.WRITE_EXTERNAL_STORAGE"
+            fixed="false" />
+    </exception>
+    <exception package="com.miui.mediaeditor">
+        <!-- Photos, videos and the music of the video editor -->
+        <permission name="android.permission.READ_MEDIA_IMAGES"
+            fixed="false" />
+        <permission name="android.permission.READ_MEDIA_VIDEO"
+            fixed="false" />
+        <permission name="android.permission.READ_MEDIA_AUDIO"
+            fixed="false" />
+        <permission name="android.permission.ACCESS_MEDIA_LOCATION"
+            fixed="false" />
+        <!-- Storage -->
+        <permission name="android.permission.READ_EXTERNAL_STORAGE"
+            fixed="false" />
+        <permission name="android.permission.WRITE_EXTERNAL_STORAGE"
+            fixed="false" />
+    </exception>
+</exceptions>

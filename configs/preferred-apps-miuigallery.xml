@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only applied on the first boot and for new users. -->
+<preferred-activities>
+    <item name="com.miui.gallery/.activity.HomePageActivity">
+        <filter>
+            <action name="android.intent.action.MAIN" />
+            <cat name="android.intent.category.DEFAULT" />
+            <cat name="android.intent.category.APP_GALLERY" />
+        </filter>
+    </item>
+    <item name="com.miui.gallery/.activity.ExternalPhotoPageActivity">
+        <filter>
+            <action name="android.intent.action.VIEW" />
+            <cat name="android.intent.category.DEFAULT" />
+            <scheme name="content" />
+            <type name="image/*" />
+            <type name="video/*" />
+        </filter>
+    </item>
+    <item name="com.miui.gallery/.activity.ExternalPhotoPageActivity">
+        <filter>
+            <action name="android.provider.action.REVIEW" />
+            <cat name="android.intent.category.DEFAULT" />
+            <scheme name="content" />
+            <type name="image/*" />
+            <type name="video/*" />
+        </filter>
+    </item>
+    <item name="com.miui.mediaeditor/com.miui.gallery.editor.photo.app.ExternalPhotoEditor">
+        <filter>
+            <action name="android.intent.action.EDIT" />
+            <cat name="android.intent.category.DEFAULT" />
+            <type name="image/*" />
+        </filter>
+    </item>
+</preferred-activities>
