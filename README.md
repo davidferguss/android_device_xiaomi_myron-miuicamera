@@ -67,7 +67,7 @@ show the pinned hashes in green:
 
 ```
 system/priv-app/MiuiCamera/MiuiCamera.apk: found pinned file with hash a9301adf… and fixup hash 52d356ba…
-system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk: found pinned file with hash dfa52c11… and fixup hash 0483d8f4…
+system/app/MIMediaEditorGlobal/MIMediaEditorGlobal.apk: found pinned file with hash dfa52c11… and fixup hash 7e3c6796…
 system/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk: found pinned file with hash 9ebcd8ef…
 ```
 
@@ -107,6 +107,12 @@ Videos work too, when the gallery passes them as files.
 The watermark text comes from the photo's camera metadata, so photos taken on
 myron keep the POCO F8 Ultra branding.
 
+The AI tools (eraser, cutout, bokeh and sky) run on the device and need no
+Xiaomi account. The editor downloads their models and libraries from Xiaomi,
+so the first use needs an Internet connection. The rule in
+`sepolicy/private/platform_app.te` lets the editor load those libraries.
+Without it the tools open but fail.
+
 ## What the patches do
 
 The editor offers its Leica tools only on the devices in its own lists. The
@@ -115,7 +121,10 @@ patches in `patches-mediaeditor/` change, inside the editor process only:
 - `0001`: on myron, report `popsicle` (Xiaomi 17 Pro Max, also SM8850) as
   `Build.DEVICE`;
 - `0002`: on myron, read `ro.product.mod_device` as `myron_global`, which this
-  ROM does not set.
+  ROM does not set;
+- `0003`: on myron, leave out the AI modules that run in Xiaomi's cloud. Xiaomi
+  turns them on for `popsicle`, and they ask for a Xiaomi account. The eraser
+  and the cutout use the models on the device instead.
 
 `patches/` holds the MiuiCamera patches.
 
